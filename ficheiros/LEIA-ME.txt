@@ -1,0 +1,17 @@
+KGF-PULO · ARQUIVOS
+===================
+
+Esta pasta guarda os ficheiros do KGF-PULO no GitHub.
+
+- Tudo o que está aqui é PÚBLICO: qualquer pessoa com o link pode ver e baixar.
+- Pode enviar qualquer tipo de ficheiro (imagens, vídeos, música, PDF, ZIP, código...).
+- Limite recomendado: 20 MB por ficheiro no envio pela página do KGF-PULO.
+- Para enviar pela página, é preciso um token do GitHub com permissão
+  "Contents: read and write" neste repositório. Sem token, use o botão
+  "Abrir upload no GitHub".
+- Pastas são criadas ao enviar ficheiros dentro delas ou com o botão "Nova pasta".
+
+App: https://promes101.github.io/KGF-PULO/arquivos/
+Repositório: https://github.com/Promes101/KGF-PULO
+
+Este ficheiro pode ser apagado quando já não for necessário.
