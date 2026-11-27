@@ -29,6 +29,7 @@ const estado = {
     resultadoBusca: null,
     erroBusca: null,
     token: lerLocal(CHAVE_TOKEN) || "",
+    tokenTestado: false,
     vista: "ficheiros",
     fila: [],
     modal: null,
@@ -439,11 +440,15 @@ function cartaoRepo() {
 
     const linha = el("div", "repo-linha");
     linha.appendChild(link(REPO, "https://github.com/" + REPO, "repo-nome"));
-    linha.appendChild(
-        estado.token
+    let etiqueta;
+    if (!estado.token) {
+        etiqueta = el("span", "etiqueta", "só leitura");
+    } else {
+        etiqueta = estado.tokenTestado
             ? el("span", "etiqueta escrita", "envio ligado")
-            : el("span", "etiqueta", "só leitura")
-    );
+            : el("span", "etiqueta", "token guardado");
+    }
+    linha.appendChild(etiqueta);
     c.appendChild(linha);
 
     c.appendChild(el("p", "subtitulo",
@@ -616,6 +621,9 @@ function linhaItem(item) {
         acoes.appendChild(botao("Baixar", "mini", function () {
             baixar(item);
         }, { acao: "baixar" }));
+        acoes.appendChild(botao("Link", "mini", function () {
+            copiarLink(item);
+        }, { acao: "link" }));
         if (estado.token) {
             acoes.appendChild(botao("Apagar", "mini perigo", function () {
                 apagar(item);
@@ -797,6 +805,21 @@ function linhaResultado(resultado) {
 // ---------------------------------------------------------------------------
 // Download e pré-visualização
 // ---------------------------------------------------------------------------
+
+async function copiarLink(item) {
+    const url = urlCru(item.caminho);
+
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+            mostrarAviso("Link copiado: " + url);
+        } else {
+            window.prompt("Copie o link do ficheiro:", url);
+        }
+    } catch (erro) {
+        window.prompt("Copie o link do ficheiro:", url);
+    }
+}
 
 async function baixar(item) {
     const url = urlCru(item.caminho);
@@ -1252,6 +1275,7 @@ async function guardarToken(valor) {
         const resposta = await fetch("https://api.github.com/repos/" + REPO, { headers: cabecalhos() });
 
         if (resposta.ok) {
+            estado.tokenTestado = true;
             estado.vista = "ficheiros";
             estado.aviso = { texto: "Token válido. Envio ligado.", tipo: "ok" };
             render();
@@ -1264,6 +1288,7 @@ async function guardarToken(valor) {
         }
         throw new Error("O token não tem acesso ao repositório (" + resposta.status + ").");
     } catch (erro) {
+        estado.tokenTestado = false;
         estado.aviso = {
             texto: (erro && erro.message ? erro.message : "Falha ao testar o token.") +
                 " O token ficou guardado; pode removê-lo abaixo.",
@@ -1273,12 +1298,29 @@ async function guardarToken(valor) {
     }
 }
 
+async function verificarToken() {
+    if (!estado.token) {
+        estado.tokenTestado = false;
+        return;
+    }
+
+    try {
+        const resposta = await fetch("https://api.github.com/repos/" + REPO, { headers: cabecalhos() });
+        estado.tokenTestado = resposta.ok;
+    } catch (erro) {
+        estado.tokenTestado = false;
+    }
+
+    render();
+}
+
 function removerToken() {
     if (!window.confirm("Remover o token guardado neste navegador?")) {
         return;
     }
 
     estado.token = "";
+    estado.tokenTestado = false;
     apagarLocal(CHAVE_TOKEN);
     cacheListas.clear();
     cacheArvore.quando = 0;
@@ -1524,3 +1566,7 @@ if ("serviceWorker" in navigator) {
 }
 
 carregar([]);
+
+if (estado.token) {
+    verificarToken();
+}
